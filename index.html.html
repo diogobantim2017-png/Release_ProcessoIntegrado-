@@ -364,4 +364,26 @@ async function start(h){
  db.collection('hist').limit(1000).onSnapshot(s=>{EV=s.docs.map(d=>d.data());nomes();hist();if(ok1){selo();evo()}if(S.tab==='resumo'&&ok1)mail()},fim)}
 const hot=window.claude?.hot;hot?.snapshot(()=>({S,desde:$('desde').value,dest:$('dest').value,tsv:$('tsv').value,open,dr:open?Object.fromEntries([...FL,'obs','id'].filter(k=>$('e_'+k)).map(k=>[k,val(k)])):null}));
 hot?.ready?hot.ready(start):start(hot?.data??{});
+}</script><script>{ // botão Excluir pendência v2 (no topo, em todas as pendências; registra quem excluiu)
+const $=i=>document.getElementById(i),dw=$('dw');
+const idAberto=()=>{const s=dw.querySelector('.tp span')?.textContent||'';return s.startsWith('Nova pendência')?'':s.split('·')[0].trim()};
+async function excluir(){
+ const id=idAberto();if(!id)return;
+ const nome=($('nm')?.value||'').trim();
+ if(!nome){alert('Preencha "Seu nome" na barra do topo antes de excluir.');$('nm')?.focus();return}
+ if(!confirm(`Excluir a pendência ${id}?\nEla some para todos, mas fica registrado no histórico quem excluiu e quando.`))return;
+ const b=$('exc');if(b)b.disabled=true;
+ try{
+  const db=await window.claude.use('db');const d=new Date(),hoje=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  await db.collection('hist').doc().set({item:id,d:hoje,ts:d.toISOString(),uid:nome,x:'Pendência excluída.'});
+  await db.doc('itens/'+id).delete();
+  $('dlg').close();$('pbt').textContent=`${id} excluída por ${nome}. Fica guardada no histórico.`;
+ }catch(e){if(b)b.disabled=false;alert('Não foi possível excluir: '+(e?.message||e))}
+}
+function poe(){const tp=dw.querySelector('.tp'),fx=$('fx');if(!tp||!fx||!idAberto()||tp.querySelector('#exc'))return;
+ const w=document.createElement('span');w.style.cssText='display:flex;gap:8px;align-items:center';
+ const b=document.createElement('button');b.className='btn';b.id='exc';b.type='button';b.textContent='Excluir';
+ b.style.cssText='color:#a3231f;border-color:#a3231f';b.onclick=excluir;
+ fx.replaceWith(w);w.append(b,fx)}
+new MutationObserver(poe).observe(dw,{childList:true,subtree:true});
 }</script></body></html>
